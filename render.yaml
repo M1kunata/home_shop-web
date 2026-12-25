@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: home-shop-pos
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: npm start
+    healthCheckPath: /api/products
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
