@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home Shop POS — ระบบคิดเงินสินค้า (CSV Database)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+          <path d="M3 6h18" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-title">Home Shop POS</h1>
+        <p class="brand-sub">ระบบคิดเงินร้านค้า • ฐานข้อมูล CSV</p>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="เมนูหลัก">
+      <button type="button" class="nav-tab active" data-tab="pos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20"/><path d="M7 15h4"/></svg>
+        <span>คิดเงิน</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="products">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+        <span>จัดการสินค้า</span>
+        <span class="tab-badge" id="nav-product-count">0</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+        <span>ประวัติการขาย</span>
+      </button>
+    </nav>
+
+    <div class="header-meta">
+      <span class="csv-pill" id="sync-status-pill" title="ข้อมูลทั้งหมดถูกบันทึกลงไฟล์ .csv ในโฟลเดอร์ data/">
+        <span class="dot"></span>
+        <span id="sync-status-text">CSV Sync</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ==================== POS VIEW ==================== -->
+    <section id="view-pos" class="view active" aria-label="หน้าคิดเงิน">
+      <div class="pos-layout">
+        <div class="pos-catalog">
+          <div class="toolbar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input
+                type="search"
+                id="pos-search"
+                placeholder="ค้นหาชื่อสินค้า หรือสแกนรหัส/บาร์โค้ด แล้วกด Enter..."
+                autocomplete="off"
+              />
+            </div>
+            <button type="button" class="btn btn-secondary" id="pos-quick-add-btn">
+              + เพิ่มสินค้าใหม่
+            </button>
+          </div>
+
+          <div class="category-chips" id="pos-categories" role="tablist" aria-label="หมวดหมู่สินค้า"></div>
+
+          <div class="product-grid" id="pos-product-grid"></div>
+        </div>
+
+        <aside class="cart-panel" aria-label="ตะกร้าสินค้า">
+          <div class="cart-header">
+            <div>
+              <h2>ตะกร้าสินค้า</h2>
+              <span class="muted" id="cart-item-summary">0 รายการ</span>
+            </div>
+            <button type="button" class="btn-link danger" id="cart-clear-btn">ล้างตะกร้า</button>
+          </div>
+
+          <div class="cart-items" id="cart-items"></div>
+
+          <div class="cart-footer">
+            <div class="discount-row">
+              <label for="discount-value">ส่วนลด</label>
+              <div class="discount-inputs">
+                <input type="number" id="discount-value" min="0" step="any" value="0" aria-label="มูลค่าส่วนลด" />
+                <select id="discount-type" aria-label="ประเภทส่วนลด">
+                  <option value="amount">฿</option>
+                  <option value="percent">%</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="summary-lines">
+              <div class="summary-line">
+                <span>รวมราคาสินค้า</span>
+                <span class="num" id="cart-subtotal">฿0.00</span>
+              </div>
+              <div class="summary-line discount-line" id="cart-discount-row" hidden>
+                <span>ส่วนลด</span>
+                <span class="num" id="cart-discount">-฿0.00</span>
+              </div>
+              <div class="summary-line total-line">
+                <span>ยอดสุทธิ</span>
+                <span class="num" id="cart-total">฿0.00</span>
+              </div>
+            </div>
+
+            <div class="payment-section">
+              <span class="section-label">วิธีชำระเงิน</span>
+              <div class="pay-methods" role="radiogroup" aria-label="วิธีชำระเงิน">
+                <button type="button" class="pay-method active" data-method="cash">เงินสด</button>
+                <button type="button" class="pay-method" data-method="transfer">โอนเงิน</button>
+                <button type="button" class="pay-method" data-method="qr">QR Code</button>
+              </div>
+
+              <div id="cash-box" class="cash-box">
+                <div class="cash-input-row">
+                  <label for="cash-received">รับเงินมา (฿)</label>
+                  <input type="number" id="cash-received" min="0" step="any" placeholder="0.00" />
+                </div>
+                <div class="quick-cash">
+                  <button type="button" data-cash="exact">พอดี</button>
+                  <button type="button" data-cash="20">฿20</button>
+                  <button type="button" data-cash="50">฿50</button>
+                  <button type="button" data-cash="100">฿100</button>
+                  <button type="button" data-cash="500">฿500</button>
+                  <button type="button" data-cash="1000">฿1,000</button>
+                </div>
+                <div class="change-row" id="change-display">
+                  <span>เงินทอน</span>
+                  <span class="num" id="cash-change">฿0.00</span>
+                </div>
+              </div>
+
+              <input type="text" id="order-note" class="note-input" placeholder="หมายเหตุเพิ่มเติม (ไม่บังคับ)" />
+            </div>
+
+            <button type="button" class="btn btn-primary btn-checkout" id="checkout-btn" disabled>
+              ชำระเงิน • <span class="num" id="checkout-btn-total">฿0.00</span>
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== PRODUCTS VIEW ==================== -->
+    <section id="view-products" class="view" aria-label="หน้าจัดการสินค้า">
+      <div class="page-header">
+        <div>
+          <h2>จัดการสินค้า</h2>
+          <p class="muted">เพิ่ม ลบ แก้ไข และปรับสต็อกสินค้า — บันทึกลงไฟล์ <code>data/products.csv</code> อัตโนมัติ</p>
+        </div>
+        <div class="header-actions">
+          <a href="./api/export/products.csv" class="btn btn-secondary" data-export-csv="products" download="products.csv">
+            ดาวน์โหลด CSV
+          </a>
+          <button type="button" class="btn btn-secondary" id="open-import-btn">
+            นำเข้า CSV
+          </button>
+          <button type="button" class="btn btn-primary" id="open-add-product-btn">
+            + เพิ่มสินค้าใหม่
+          </button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="manage-search" placeholder="ค้นหาตามรหัสสินค้า ชื่อ หรือหมวดหมู่..." />
+          </div>
+          <select id="manage-category-filter" class="select-input" aria-label="กรองตามหมวดหมู่">
+            <option value="all">ทุกหมวดหมู่</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>รหัส / SKU</th>
+                <th>ชื่อสินค้า</th>
+                <th>หมวดหมู่</th>
+                <th class="num-col">ราคาทุน</th>
+                <th class="num-col">ราคาขาย</th>
+                <th class="center-col">สต็อกคงเหลือ</th>
+                <th>หน่วย</th>
+                <th class="actions-col">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="manage-products-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HISTORY VIEW ==================== -->
+    <section id="view-history" class="view" aria-label="หน้าประวัติการขาย">
+      <div class="page-header">
+        <div>
+          <h2>ประวัติการทำรายการ</h2>
+          <p class="muted">บันทึกการขายทั้งหมดในไฟล์ <code>data/transactions.csv</code> และ <code>data/transaction_items.csv</code></p>
+        </div>
+        <div class="header-actions">
+          <a href="./api/export/transactions.csv" class="btn btn-secondary" data-export-csv="transactions" download="transactions.csv">
+            CSV หัวบิล
+          </a>
+          <a href="./api/export/transaction_items.csv" class="btn btn-secondary" data-export-csv="transaction_items" download="transaction_items.csv">
+            CSV รายการสินค้า
+          </a>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">ยอดขายวันนี้</span>
+          <strong class="kpi-value num" id="kpi-today-sales">฿0.00</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">จำนวนบิลวันนี้</span>
+          <strong class="kpi-value num" id="kpi-today-bills">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">สินค้าที่ขายวันนี้</span>
+          <strong class="kpi-value num" id="kpi-today-items">0 ชิ้น</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">ยอดขายสะสมทั้งหมด</span>
+          <strong class="kpi-value num" id="kpi-total-sales">฿0.00</strong>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="history-search" placeholder="ค้นหาเลขที่ใบเสร็จ หรือชื่อสินค้า..." />
+          </div>
+          <input type="date" id="history-date" class="select-input" aria-label="กรองตามวันที่" />
+          <select id="history-method" class="select-input" aria-label="กรองตามวิธีชำระเงิน">
+            <option value="all">ทุกวิธีชำระเงิน</option>
+            <option value="cash">เงินสด</option>
+            <option value="transfer">โอนเงิน</option>
+            <option value="qr">QR Code</option>
+          </select>
+          <button type="button" class="btn btn-ghost" id="history-reset-filter">ล้างตัวกรอง</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>เลขที่ใบเสร็จ</th>
+                <th>วันที่ / เวลา</th>
+                <th class="center-col">จำนวนชิ้น</th>
+                <th>วิธีชำระ</th>
+                <th class="num-col">ส่วนลด</th>
+                <th class="num-col">ยอดสุทธิ</th>
+                <th class="center-col">สถานะ</th>
+                <th class="actions-col">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+  <dialog id="product-modal" class="modal">
+    <form id="product-form" method="dialog">
+      <div class="modal-header">
+        <h3 id="product-modal-title">เพิ่มสินค้าใหม่</h3>
+        <button type="button" class="icon-btn" data-close="product-modal" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="pf-id" />
+        <div class="form-grid">
+          <div class="form-field span-2">
+            <label for="pf-name">ชื่อสินค้า *</label>
+            <input type="text" id="pf-name" required placeholder="เช่น น้ำดื่ม 600 มล." />
+          </div>
+          <div class="form-field">
+            <label for="pf-sku">รหัสสินค้า / บาร์โค้ด</label>
+            <input type="text" id="pf-sku" placeholder="เว้นว่างเพื่อให้สร้างอัตโนมัติ" />
+          </div>
+          <div class="form-field">
+            <label for="pf-category">หมวดหมู่</label>
+            <input type="text" id="pf-category" list="category-suggestions" placeholder="เช่น เครื่องดื่ม" />
+            <datalist id="category-suggestions"></datalist>
+          </div>
+          <div class="form-field">
+            <label for="pf-cost">ราคาทุน (฿)</label>
+            <input type="number" id="pf-cost" min="0" step="0.01" value="0" />
+          </div>
+          <div class="form-field">
+            <label for="pf-price">ราคาขาย (฿) *</label>
+            <input type="number" id="pf-price" min="0" step="0.01" required placeholder="0.00" />
+          </div>
+          <div class="form-field">
+            <label for="pf-stock">สต็อกคงเหลือ *</label>
+            <input type="number" id="pf-stock" min="0" step="1" required value="0" />
+          </div>
+          <div class="form-field">
+            <label for="pf-unit">หน่วยนับ</label>
+            <input type="text" id="pf-unit" value="ชิ้น" placeholder="ชิ้น, ขวด, ซอง..." />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="product-modal">ยกเลิก</button>
+        <button type="submit" class="btn btn-primary" id="pf-submit">บันทึกสินค้า</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="import-modal" class="modal">
+    <form id="import-form">
+      <div class="modal-header">
+        <h3>นำเข้าสินค้าจากไฟล์ CSV</h3>
+        <button type="button" class="icon-btn" data-close="import-modal" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted small">
+          รองรับหัวตาราง: <code>id,sku,name,category,cost,price,stock,unit</code> (อย่างน้อยต้องมี <code>name</code> และ <code>price</code>) รองรับภาษาไทย UTF-8 จาก Excel
+        </p>
+        <div class="form-field" style="margin-top: 12px;">
+          <label for="import-file">เลือกไฟล์ .csv</label>
+          <input type="file" id="import-file" accept=".csv,text/csv" required />
+        </div>
+        <div class="form-field" style="margin-top: 12px;">
+          <label for="import-mode">รูปแบบการนำเข้า</label>
+          <select id="import-mode" class="select-input" style="width: 100%;">
+            <option value="merge">ผสานข้อมูล (อัปเดตสินค้าที่รหัสตรงกัน และเพิ่มรายการใหม่)</option>
+            <option value="replace">แทนที่รายการสินค้าทั้งหมดด้วยไฟล์นี้</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="import-modal">ยกเลิก</button>
+        <button type="submit" class="btn btn-primary">นำเข้าข้อมูล</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="receipt-modal" class="modal modal-receipt">
+    <div class="modal-header no-print">
+      <h3>ใบเสร็จรับเงิน</h3>
+      <button type="button" class="icon-btn" data-close="receipt-modal" aria-label="ปิด">✕</button>
+    </div>
+    <div class="modal-body" id="receipt-content"></div>
+    <div class="modal-footer no-print">
+      <button type="button" class="btn btn-secondary" data-close="receipt-modal">ปิด</button>
+      <button type="button" class="btn btn-primary" id="print-receipt-btn">พิมพ์ใบเสร็จ</button>
+    </div>
+  </dialog>
+
+  <dialog id="confirm-modal" class="modal modal-sm">
+    <div class="modal-header">
+      <h3 id="confirm-title">ยืนยันการทำรายการ</h3>
+      <button type="button" class="icon-btn" data-close="confirm-modal" aria-label="ปิด">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-message"></p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-close="confirm-modal">ยกเลิก</button>
+      <button type="button" class="btn btn-danger" id="confirm-ok-btn">ยืนยัน</button>
+    </div>
+  </dialog>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
