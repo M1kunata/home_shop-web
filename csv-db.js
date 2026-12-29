@@ -165,25 +165,7 @@ const TRANSACTION_ITEM_HEADERS = [
 
 function seedIfEmpty() {
   ensureDir();
-  const productsPath = getFilePath('products');
-  if (!fs.existsSync(productsPath)) {
-    const now = new Date().toISOString();
-    const seedProducts = [
-      { id: 'P001', sku: '8850123001', name: 'น้ำดื่ม 600 มล.', category: 'เครื่องดื่ม', cost: '4', price: '7', stock: '48', unit: 'ขวด', updated_at: now },
-      { id: 'P002', sku: '8850123002', name: 'กาแฟกระป๋อง เอสเปรสโซ่', category: 'เครื่องดื่ม', cost: '12', price: '18', stock: '24', unit: 'กระป๋อง', updated_at: now },
-      { id: 'P003', sku: '8850123003', name: 'ชาเขียวรสต้นตำรับ 500 มล.', category: 'เครื่องดื่ม', cost: '14', price: '20', stock: '30', unit: 'ขวด', updated_at: now },
-      { id: 'P004', sku: '8850123004', name: 'นมสดรสจืด 200 มล.', category: 'เครื่องดื่ม', cost: '10', price: '15', stock: '36', unit: 'กล่อง', updated_at: now },
-      { id: 'P005', sku: '8850123005', name: 'มันฝรั่งทอดกรอบ รสคลาสสิก', category: 'ขนมขบเคี้ยว', cost: '16', price: '22', stock: '20', unit: 'ซอง', updated_at: now },
-      { id: 'P006', sku: '8850123006', name: 'ขนมปังกรอบเนยสด', category: 'ขนมขบเคี้ยว', cost: '10', price: '15', stock: '25', unit: 'ห่อ', updated_at: now },
-      { id: 'P007', sku: '8850123007', name: 'บะหมี่กึ่งสำเร็จรูป รสต้มยำ', category: 'อาหารสำเร็จรูป', cost: '5', price: '8', stock: '60', unit: 'ซอง', updated_at: now },
-      { id: 'P008', sku: '8850123008', name: 'ปลากระป๋องในซอสมะเขือเทศ', category: 'อาหารสำเร็จรูป', cost: '15', price: '22', stock: '18', unit: 'กระป๋อง', updated_at: now },
-      { id: 'P009', sku: '8850123009', name: 'ไข่ไก่ เบอร์ 2 (แพ็ก 10 ฟอง)', category: 'ของสด/วัตถุดิบ', cost: '38', price: '49', stock: '12', unit: 'แพ็ก', updated_at: now },
-      { id: 'P010', sku: '8850123010', name: 'สบู่ก้อน สูตรเย็น', category: 'ของใช้ในบ้าน', cost: '12', price: '18', stock: '15', unit: 'ก้อน', updated_at: now },
-      { id: 'P011', sku: '8850123011', name: 'น้ำยาล้างจาน 500 มล.', category: 'ของใช้ในบ้าน', cost: '20', price: '29', stock: '14', unit: 'ถุง', updated_at: now },
-      { id: 'P012', sku: '8850123012', name: 'กระดาษทิชชู่ 1 แพ็ก (6 ม้วน)', category: 'ของใช้ในบ้าน', cost: '32', price: '45', stock: '10', unit: 'แพ็ก', updated_at: now },
-    ];
-    writeTable('products', PRODUCT_HEADERS, seedProducts);
-  }
+  readTable('products', PRODUCT_HEADERS);
   readTable('transactions', TRANSACTION_HEADERS);
   readTable('transaction_items', TRANSACTION_ITEM_HEADERS);
 }

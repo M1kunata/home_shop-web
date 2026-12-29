@@ -26,6 +26,10 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      - name: Include CSV data for initial load
+        run: |
+          mkdir -p ./public/data
+          cp ./data/products.csv ./public/data/products.csv
       - name: Upload static site artifact
         uses: actions/upload-pages-artifact@v3
         with:
